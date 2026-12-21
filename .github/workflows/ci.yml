@@ -56,7 +56,7 @@ jobs:
           name: sbom
           path: sbom.spdx.json
   publish:
-    needs: test-and-scan
+    needs: test-and-scan 
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -72,7 +72,8 @@ jobs:
           docker build -t ghcr.io/$OWNER/devsecops-app:latest .
           docker push ghcr.io/$OWNER/devsecops-app:latest
   deploy:
-     needs: publish
+     needs: publish  
+     if: vars.DEPLOY_ENABLED == 'true'
      runs-on: ubuntu-latest
      steps:
       - name: Deploy to EC2
