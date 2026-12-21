@@ -10,7 +10,9 @@ A Flask app with a GitHub Actions CI pipeline that tests and security-scans the 
 5. SBOM (Syft)
 6. Dependency scan (Grype)
 7. Publish image to GHCR
-8. Deploy on AWS EC2 with Docker (manual)
+8.8. Auto-deploy to AWS EC2 over SSH
+
+![Pipeline run](screenshots/pipeline.png)
 
 ## Security gate demo
 Adding an old library (requests 2.19.1) failed the pipeline and blocked the merge.
