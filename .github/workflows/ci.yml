@@ -71,3 +71,15 @@ jobs:
           OWNER=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')
           docker build -t ghcr.io/$OWNER/devsecops-app:latest .
           docker push ghcr.io/$OWNER/devsecops-app:latest
+  deploy:
+     needs: publish
+     runs-on: ubuntu-latest
+     steps:
+      - name: Deploy to EC2
+        env:
+          SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          echo "$SSH_KEY" | tr -d '\r' > key.pem
+          chmod 600 key.pem
+          ssh -i key.pem -o StrictHostKeyChecking=accept-new ubuntu@$HOST "sudo docker pull ghcr.io/arifbk-bmk/devsecops-app:latest && (sudo docker rm -f app || true) && sudo docker run -d --name app --restart unless-stopped -p 80:5000 ghcr.io/arifbk-bmk/devsecops-app:latest"
