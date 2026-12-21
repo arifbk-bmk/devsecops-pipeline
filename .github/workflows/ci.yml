@@ -34,4 +34,24 @@ jobs:
           --severity HIGH,CRITICAL
           --ignore-unfixed
           --exit-code 1
-          devsecops-app:${{ github.sha }}
+          devsecops-app:${{ github.sha }}  
+      - name: Create SBOM (Syft)
+        run: >
+          docker run --rm
+          -v /var/run/docker.sock:/var/run/docker.sock
+          anchore/syft:v1.57.0
+          docker:devsecops-app:${{ github.sha }}
+          -o spdx-json > sbom.spdx.json
+      - name: Dependency scan (Grype)
+        run: >
+          docker run --rm
+          -v $PWD:/work
+          anchore/grype:v0.121.2
+          sbom:/work/sbom.spdx.json
+          --fail-on high
+          --only-fixed
+      - name: Save SBOM
+        uses: actions/upload-artifact@v6
+        with:
+          name: sbom
+          path: sbom.spdx.json
