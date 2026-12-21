@@ -24,3 +24,14 @@ jobs:
         run: |
           pip install semgrep
           semgrep scan --config p/python --error .
+      - name: Build Docker image
+        run: docker build -t devsecops-app:${{ github.sha }} .
+      - name: Image scan (Trivy)
+        run: >
+          docker run --rm
+          -v /var/run/docker.sock:/var/run/docker.sock
+          aquasec/trivy:0.69.3 image
+          --severity HIGH,CRITICAL
+          --ignore-unfixed
+          --exit-code 1
+          devsecops-app:${{ github.sha }}
