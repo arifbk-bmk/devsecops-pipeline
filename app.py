@@ -18,7 +18,7 @@ PAGE = """
 </head>
 <body>
   <h1>Hello from my DevSecOps pipeline!</h1>
-  <p>Built by Arif. Every change is tested and scanned before release.</p>
+<p>Built by Arif. Every change is tested, scanned and auto-deployed.</p>
   <div>
     <span class="step">Pytest</span>
     <span class="step">Semgrep</span>
